@@ -1,0 +1,29 @@
+#!/usr/bin/env zsh
+# prepares environment and removes hooks
+
+() {
+  emulate -LR zsh
+  setopt nounset noaliases nopipefail
+
+  local cmd=$1
+  if (( $sandbox_ran[(Ie)$cmd] ||
+        !($+functions[sandbox-init-$cmd] || $+functions[sandbox_init_$cmd]) )); then
+    print -u2 -- 'sandbox "'$cmd'" not found.'$'\n''Have'\
+      'you defined "sandbox-init-'$cmd'(){ ... }" in your sandboxrc ('$RC_FILE')?'
+    return 1
+  fi
+
+  local src=$2
+  autoload -UzR $src/sandbox-delete-hooks
+
+  print -u2 -r -- 'sandboxing '$cmd'...'
+  sandbox-delete-hooks $cmd''
+  sandbox_ran+=($cmd)
+} "${1-}" "${${(%):-%x}:h}" || return
+
+# outside the strict scope so the user's setup keeps their shell options
+if (( $+functions[sandbox_init_$1] )); then
+  sandbox_init_$1
+else
+  sandbox-init-$1
+fi

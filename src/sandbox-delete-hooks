@@ -1,0 +1,14 @@
+#!/usr/bin/env zsh
+# deletes all hooks associated with cmd
+
+emulate -LR zsh
+setopt nounset noaliases pipefail
+
+local cmd=$1
+if { [[ ! -v sandbox_hooks ]] || (( !$+sandbox_hooks[$cmd] )) } return 0
+local -a hooks=("${(@0)sandbox_hooks[$cmd]}")
+local hook=
+for hook in "${(@)hooks}"; do
+  if (( $+functions[$hook] )) unfunction $hook''
+done
+unset 'sandbox_hooks['$cmd']'

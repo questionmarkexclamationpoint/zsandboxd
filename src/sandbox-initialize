@@ -1,0 +1,13 @@
+#!/usr/bin/env zsh
+# create hooks for the sandbox names themselves
+
+emulate -LR zsh
+setopt nounset noaliases pipefail
+
+local -aU funcs=(${${(k)functions[(I)sandbox(-init-|_init_)*]}#sandbox?init?})
+if (( !$+funcs[1] )) return 0
+
+local src=${${(%):-%x}:h}
+autoload -UzR $src/sandbox-hook
+local func=
+for func in "${(@)funcs}"; sandbox-hook $func'' $func''

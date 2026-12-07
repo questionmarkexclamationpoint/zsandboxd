@@ -1,18 +1,19 @@
-#!/bin/bash
+#!/usr/bin/env zsh
 
-sandbox_init_nvm(){
+sandbox-init-nvm(){
   source $(brew --prefix nvm)/nvm.sh
 }
 
-sandbox_init_rvm(){
-  if test -f ~/.rvm/scripts/rvm; then
-     [ "$(type rvm | grep -o function)" = "function" ] || source ~/.rvm/scripts/rvm
-  fi
+sandbox-init-rvm(){
+  local startup=${rvm_path-$HOME/.rvm}/scripts/rvm
+  if [[ ! -f $startup || ! -r $startup ]] return
+  if (( $+functions[rvm] )) return
+  source $startup
 }
 
-sandbox_init_python(){
-  source /usr/local/bin/virtualenvwrapper.sh
+sandbox-init-python(){
+  source =virtualenvwrapper.sh
 }
 
-sandbox_hook python workon
-sandbox_hook python mkvirtualenv
+sandbox-hook python workon
+sandbox-hook python mkvirtualenv

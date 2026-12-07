@@ -1,18 +1,20 @@
-sandbox_init_pyenv() {
-  export PYENV_ROOT="$HOME/.pyenv"
-  export PATH="$PYENV_ROOT/bin:$PATH"
+#!/usr/bin/env zsh
+
+sandbox-init-pyenv() {
+  export PYENV_ROOT=${PYENV_ROOT-$HOME/.pyenv}
+  path=($PYENV_ROOT/bin $path)
   export VIRTUAL_ENV_DISABLE_PROMPT=1
-  eval "$(pyenv init -)"
-  eval "$(pyenv virtualenv-init -)"
+  source =(pyenv init -)
+  source =(pyenv virtualenv-init -)
 }
 
-sandbox_init_ruby() {
-  export RBENV_ROOT="$HOME/.rbenv"
-  export PATH="$RBENV_ROOT/bin:$PATH"
+sandbox-init-ruby() {
+  export RBENV_ROOT=${RBENV_ROOT-$HOME/.rbenv}
+  path=($RBENV_ROOT/bin $path)
   export RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@1.1)"
-  eval "$(rbenv init -)"
+  source =(rbenv init -)
 }
 
-sandbox_hook_shims pyenv
-sandbox_hook_shims ruby "$HOME/.rbenv/shims"
+sandbox-hook-shims pyenv "${PYENV_ROOT-$HOME/.pyenv}/shims"
+sandbox-hook-shims ruby "${RBENV_ROOT-$HOME/.rbenv}/shims"
 

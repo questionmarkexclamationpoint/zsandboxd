@@ -1,0 +1,23 @@
+#!/usr/bin/env zsh
+
+emulate -LR zsh
+setopt nounset noaliases pipefail
+
+if [[ ${SANDBOXRC-} ]]; then
+  typeset -g REPLY=$SANDBOXRC
+  return 0
+fi
+
+local confdir=${XDG_CONFIG_HOME-$HOME/.config}/sandboxd
+if [[ -d $confdir && -f $confdir/sandboxrc && -r $confdir/sandboxrc ]]; then
+  typeset -g REPLY=$confdir/sandboxrc
+  return 0
+fi
+
+confdir=${confdir:a:h}
+if [[ -d $confdir && -f $confdir/sandboxrc && -r $confdir/sandboxrc ]]; then
+  typeset -g REPLY=$confdir/sandboxrc
+  return 0
+fi
+
+typeset -g REPLY=$HOME/.sandboxrc

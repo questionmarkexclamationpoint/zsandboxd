@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+# adds hooks to sandboxes
+
+emulate -LR zsh
+setopt nounset noaliases pipefail errreturn
+
+local cmd=$1
+local hook=$2
+shift 2
+
+if [[ ! -v sandbox_hooks ]] typeset -gA sandbox_hooks=()
+if [[ ! -v sandbox_ran ]] typeset -gaU sandbox_ran=()
+if (( $sandbox_ran[(Ie)$cmd] )) return 0
+
+if (( !$+sandbox_hooks[$cmd] )); then
+  sandbox_hooks[$cmd]=$hook
+else
+  sandbox_hooks[$cmd]=$sandbox_hooks[$cmd]$'\0'$hook
+fi
+
+eval "$hook() {
+  if { sandbox $cmd'' } { $hook'' \"\$@\" } \\
+  else { return \$? }
+}"
